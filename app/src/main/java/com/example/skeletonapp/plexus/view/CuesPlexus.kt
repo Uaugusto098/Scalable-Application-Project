@@ -1,6 +1,4 @@
-package com.example.skeletonapp.plexus.viewmodel
-
-import java.util.jar.Attributes
+package com.example.skeletonapp.plexus.view
 
 data class CuesPlexus(
     val name: String="",

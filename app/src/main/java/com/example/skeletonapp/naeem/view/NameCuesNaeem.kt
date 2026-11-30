@@ -1,4 +1,4 @@
-package com.example.skeletonapp.naeem.viewmodel
+package com.example.skeletonapp.naeem.view
 
 import com.example.skeletonapp.Model.api.BotaoDto
 

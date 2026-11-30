@@ -38,10 +38,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.skeletonapp.Model.UiStateGeral
 import com.example.skeletonapp.R
 import com.example.skeletonapp.naeem.view.widgets.BotaoImagem
 import com.example.skeletonapp.naeem.view.widgets.TextLightNaeem
-import com.example.skeletonapp.naeem.viewmodel.Screen1UiStateNaeem
 
 
 private val BaseLinhaCima = 780.dp
@@ -56,7 +56,7 @@ private val CorEngrenagem = Color(0xFFD9B27C)
 
 @Composable
 fun MainScreenNaeem(
-    stateScreen: Screen1UiStateNaeem,
+    stateScreen: UiStateGeral,
     ipChange: (String) -> Unit,
     portChange: (String) -> Unit,
     oscClick: (String) -> Unit

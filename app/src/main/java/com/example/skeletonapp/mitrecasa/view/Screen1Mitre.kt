@@ -49,8 +49,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.skeletonapp.Model.UiStateGeral
 import com.example.skeletonapp.R
-import com.example.skeletonapp.mitrecasa.viewmodel.Screen1UiStateMitre
 import com.example.skeletonapp.widgetsgeral.ButtonEdit
 import com.example.skeletonapp.widgetsgeral.TextLight
 
@@ -71,7 +71,7 @@ fun MainScreenMitre(
     ipChange: (String) -> Unit,
     portChange: (String) -> Unit,
     oscClick: (String) -> Unit,
-    stateScreen: Screen1UiStateMitre
+    stateScreen: UiStateGeral
 ) {
     val focusManager = LocalFocusManager.current
     var inputsMode by remember { mutableStateOf(false) }

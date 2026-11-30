@@ -1,4 +1,4 @@
-package com.example.skeletonapp.mitrecasa.viewmodel
+package com.example.skeletonapp.mitrecasa.view
 
 
 data class Cue(val nome:String,val endereco:String)

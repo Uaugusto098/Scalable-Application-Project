@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.R
 import com.example.skeletonapp.widgetsgeral.ButtonEdit
 import com.example.skeletonapp.widgetsgeral.TextLight
-import com.example.skeletonapp.Althea.ViewModel.UiState.Screen1UiState
 import com.example.skeletonapp.Althea.view.buttonExtra
+import com.example.skeletonapp.Model.UiStateGeral
 
 
 // Arquivo responsável pelo design das telas e visualização do sistema
@@ -57,7 +57,7 @@ import com.example.skeletonapp.Althea.view.buttonExtra
 @Composable
 fun MainScreen(
     Conectar: () -> Unit,
-    stateScreen: Screen1UiState,
+    stateScreen: UiStateGeral,
     IpChange: (String) -> Unit,
     PortChange: (String) -> Unit,
     OscClick: (String) -> Unit
@@ -94,7 +94,7 @@ fun MainScreen(
                 .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
         ) {
 
-            // Campos: abrem para a esquerda a partir da engrenagem
+
             AnimatedVisibility(
                 visible = InputsMode,
                 enter = expandHorizontally(
@@ -126,8 +126,8 @@ fun MainScreen(
                 ) {
                     TextLight(
                         value = stateScreen.ip.trim(),
-                        onValueChange = IpChange,
-                        placeholder = "Digite o IP aqui",
+                        onValueChange = PortChange,
+                        placeholder = "Digite o ip aqui",
                         label = "IP",
                     )
                     TextLight(

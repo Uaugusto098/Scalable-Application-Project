@@ -73,6 +73,15 @@ android {
                 "\"https://raw.githubusercontent.com/Uaugusto098/plexus-configs/main/\"")
             buildConfigField("String", "CONFIG_ARQUIVO", "\"naeem.json\"")
         }
+
+        create("plexus"){
+            dimension="clientes"
+            applicationIdSuffix=".plexus"
+            resValue("string","app_name","PlexusApp")
+            buildConfigField("String","CONFIG_BASE_URL",
+                "\"https://raw.githubusercontent.com/Uaugusto098/plexus-configs/main/\"")
+            buildConfigField("String","CONFIG_ARQUIVO","\"plexus.json\"")
+        }
     }
 
 

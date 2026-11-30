@@ -1,6 +1,7 @@
 package com.example.skeletonapp.naeem.view.navigationnaeem
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,8 +10,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.skeletonapp.Model.api.BotaoDto
+import com.example.skeletonapp.Model.viewmodel.ViewModelGeral
 import com.example.skeletonapp.naeem.view.MainScreenNaeem
-import com.example.skeletonapp.naeem.viewmodel.Screen1ViewModelNaeem
+import com.example.skeletonapp.naeem.view.NameCuesNaeem
 
 
 @Composable
@@ -25,7 +28,8 @@ fun AppNavigationNaeem() {
         ),
         entryProvider = entryProvider {
             entry<Screen1KeyNaeem> {
-                val viewModel: Screen1ViewModelNaeem = hiltViewModel()
+                val viewModel: ViewModelGeral = hiltViewModel()
+                LaunchedEffect(viewModel) {viewModel.usarBotoesPadrao(NameCuesNaeem.botoes.map { BotaoDto(it.nome,it.endereco)})}
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 MainScreenNaeem(
                     stateScreen = state,

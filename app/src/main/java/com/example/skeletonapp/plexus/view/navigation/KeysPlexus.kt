@@ -5,4 +5,4 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-data object Screen1Plexus: NavKey
+data object Screen1PlexusKey: NavKey

@@ -11,6 +11,8 @@ import com.example.skeletonapp.Althea.view.SkeletonAppTheme
 import com.example.skeletonapp.Althea.view.navigation.AppNavigation
 import com.example.skeletonapp.mitrecasa.view.navigationMitre.AppNavigationMitre
 import com.example.skeletonapp.naeem.view.navigationnaeem.AppNavigationNaeem
+import com.example.skeletonapp.plexus.view.navigation.AppNavigationPlexus
+
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -29,8 +31,10 @@ class MainActivity : ComponentActivity() {
             SkeletonAppTheme {
                 when (BuildConfig.FLAVOR) {
                     "althea" -> AppNavigation()
-                    "mitre", "mitrecasa" -> AppNavigationMitre()
+                    "mitre","mitrecasa" -> AppNavigationMitre()
                     "naeem" -> AppNavigationNaeem()
+                    "plexus" -> AppNavigationPlexus()
+
 
                     else -> {
 
