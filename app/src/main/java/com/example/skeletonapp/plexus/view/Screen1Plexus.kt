@@ -1,6 +1,18 @@
 package com.example.skeletonapp.plexus.view
 
 import android.graphics.Paint
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,10 +25,20 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.Model.UiStateGeral
@@ -33,11 +55,95 @@ fun Screen1Plexus(
     OscClick: (String) -> Unit,
     state: UiStateGeral,
 ) {
+    val focusManager = LocalFocusManager.current
+    var InputsMode by remember { mutableStateOf(false) }
+
+
+    val rotacaoEngrenagem by animateFloatAsState(
+        targetValue = if (InputsMode) 90f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "rotacaoEngrenagem"
+    )
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
+
+        AnimatedVisibility(
+            visible = InputsMode,
+            enter = expandHorizontally(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                expandFrom = Alignment.End
+            ) + slideInHorizontally(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                initialOffsetX = { it / 3 }
+            ) + fadeIn(animationSpec = tween(durationMillis = 250, delayMillis = 50)),
+            exit = shrinkHorizontally(
+                animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+                shrinkTowards = Alignment.End
+            ) + slideOutHorizontally(
+                animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+                targetOffsetX = { it / 3 }
+            ) + fadeOut(animationSpec = tween(durationMillis = 150))
+        )
+
+        {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 24.dp, end = 32.dp)
+                    .offset(x=100.dp)
+
+
+            ) {
+                TextLightPlexus(
+                    value = state.ip.trim(),
+                    onValueChange = portChange,
+                    placeholder = "Digite o ip aqui",
+                    label = "IP",
+                )
+                TextLightPlexus(
+                    value = state.port.trim(),
+                    onValueChange = portChange,
+                    placeholder = "Digite a porta aqui",
+                    label = "Porta",
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(top = 24.dp, end = 32.dp)
+                .offset(x=40.dp)
+        )
+        {
+            IconButton(onClick = {
+                InputsMode = !InputsMode
+                if (!InputsMode) focusManager.clearFocus()
+            }) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "Configurações",
+                    tint = Color.White,
+                    modifier = Modifier.graphicsLayer { rotationZ = rotacaoEngrenagem }
+                )
+            }
+        }
 
         LogoPlexusAnimada(
             modifier = Modifier
@@ -45,27 +151,7 @@ fun Screen1Plexus(
                 .fillMaxSize(TamanhoLogo)
         )
 
-        // Campos de IP e porta: canto superior direito
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .statusBarsPadding()
-                .padding(top = 24.dp, end = 32.dp)
-        ) {
-            TextLightPlexus(
-                value = state.ip.trim(),
-                onValueChange = ipChange,
-                placeholder = "Digite o IP",
-                label = "IP"
-            )
-            TextLightPlexus(
-                value = state.port.trim(),
-                onValueChange = portChange,
-                placeholder = "Digite a Porta",
-                label = "Porta"
-            )
-        }
+
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()

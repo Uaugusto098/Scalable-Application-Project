@@ -11,6 +11,7 @@ import com.example.skeletonapp.Althea.view.SkeletonAppTheme
 import com.example.skeletonapp.Althea.view.navigation.AppNavigation
 import com.example.skeletonapp.mitrecasa.view.navigationMitre.AppNavigationMitre
 import com.example.skeletonapp.naeem.view.navigationnaeem.AppNavigationNaeem
+import com.example.skeletonapp.plexus.view.navigation.AppNavigationNoelandia
 import com.example.skeletonapp.plexus.view.navigation.AppNavigationPlexus
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
                     "mitre","mitrecasa" -> AppNavigationMitre()
                     "naeem" -> AppNavigationNaeem()
                     "plexus" -> AppNavigationPlexus()
+                    "noelandia" -> AppNavigationNoelandia()
 
 
                     else -> {

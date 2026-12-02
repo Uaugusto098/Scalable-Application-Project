@@ -82,6 +82,15 @@ android {
                 "\"https://raw.githubusercontent.com/Uaugusto098/plexus-configs/main/\"")
             buildConfigField("String","CONFIG_ARQUIVO","\"plexus.json\"")
         }
+
+        create("noelandia"){
+            dimension="clientes"
+            applicationIdSuffix=".noelandia"
+            resValue("string","app_name","NoelandiaApp")
+            buildConfigField("String","CONFIG_BASE_URL",
+                "\"https://raw.githubusercontent.com/Uaugusto098/plexus-configs/main/\"")
+            buildConfigField("String","CONFIG_ARQUIVO","\"noelandia.json\"")
+        }
     }
 
 

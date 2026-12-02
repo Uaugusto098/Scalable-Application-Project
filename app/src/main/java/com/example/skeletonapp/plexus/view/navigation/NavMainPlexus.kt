@@ -12,6 +12,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.skeletonapp.Model.api.BotaoDto
 import com.example.skeletonapp.Model.viewmodel.ViewModelGeral
+import com.example.skeletonapp.plexus.noelandiaplexus.view.CueNoelandia
+import com.example.skeletonapp.plexus.noelandiaplexus.view.Screen1Noelandia
 import com.example.skeletonapp.plexus.view.CuesPlexus
 import com.example.skeletonapp.plexus.view.Screen1Plexus
 
@@ -19,20 +21,16 @@ import com.example.skeletonapp.plexus.view.Screen1Plexus
 
 @Composable
 fun AppNavigationPlexus() {
-
         val backStack = rememberNavBackStack(Screen1PlexusKey)
-
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator()
-
             ),
             entryProvider = entryProvider {
                 entry<Screen1PlexusKey> {
-
                     //Configuração para viewmodel e state geral
                     val viewModel: ViewModelGeral = hiltViewModel()
                     LaunchedEffect(viewModel) {
@@ -44,7 +42,6 @@ fun AppNavigationPlexus() {
                         })
                     }
                     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
                     //Configuração para as funções da tela
                     Screen1Plexus(
                         ipChange = viewModel::IpChange,
@@ -53,12 +50,69 @@ fun AppNavigationPlexus() {
                         state = state,
                     )
                 }
-            }
-        )
 
-
-
+            })
 }
+
+
+
+
+
+//Tela extra do app plexus para empreedimento em salvador
+                @Composable
+                fun AppNavigationNoelandia() {
+                    val backStack = rememberNavBackStack(Screen1NoelandiaPlexusKey)
+                    NavDisplay(
+                        backStack = backStack,
+                        onBack = { backStack.removeLastOrNull() },
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator()
+                        ),
+                        entryProvider = entryProvider {
+
+                            entry<Screen1NoelandiaPlexusKey> {
+                                //Configuração para viewmodel e state geral
+                                val viewModel: ViewModelGeral = hiltViewModel()
+                                LaunchedEffect(viewModel) {
+                                    viewModel.usarBotoesPadrao(CueNoelandia.CenasNoelandia.cenas.map {
+                                        BotaoDto(
+                                            it.nome,
+                                            it.endereco
+                                        )
+                                    })
+                                }
+                                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                                //Configuração para as funções da tela
+                                Screen1Noelandia(
+                                    ipChange = viewModel::IpChange,
+                                    portChange = viewModel::PortChange,
+                                    OscClick = viewModel::OscClick,
+                                    state = state,
+                                )
+                            }
+                        })
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

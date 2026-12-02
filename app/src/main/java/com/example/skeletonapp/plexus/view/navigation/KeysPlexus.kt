@@ -6,3 +6,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object Screen1PlexusKey: NavKey
+@Serializable
+data object Screen1NoelandiaPlexusKey: NavKey

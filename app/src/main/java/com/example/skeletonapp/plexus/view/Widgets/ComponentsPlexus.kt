@@ -9,9 +9,14 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,27 +43,43 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.R
+import kotlinx.coroutines.delay
 
 
-// ---------- Paleta Plexus: roxo escuro + preto + branco ----------
+//PALETAS DO OUTLINEDTEXT
 private val Preto       = Color(0xFF07060D)  // preto quase puro, com leve fundo violeta
 private val Roxo        = Color(0xFF4C1D95)  // roxo principal, escuro (borda em foco)
 private val RoxoClaro   = Color(0xFF7C3AED)  // destaques: cursor, ícone ativo
 private val Lavanda     = Color(0xFF8B5CF6)  // detalhes suaves: ícone parado, label
 private val Branco      = Color(0xFFFFFFFF)  // texto
-// ---------- Ajustes da logo: mexa aqui ----------
+
+
+
+//CONFIGURAÇÕES DO LOGO PLEXUS
  const val TamanhoLogo = 0.55f      // logo ocupa 55% da tela (em pé ou deitado)
 private const val DuracaoEntrada = 1400    // ms da animação de entrada
 private const val DuracaoPulso = 2800      // ms para a aura acender (e o mesmo para apagar)
 private const val DuracaoReflexo = 3200    // ms para a faixa de luz atravessar a logo
 private const val PausaReflexo = 1800      // ms de pausa entre um reflexo e outro
 private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
+
+
+private const val TextoAssinatura = "NOELANDIA"
+ val EspacoLogoTexto = 20.dp        // distância entre a logo e o texto
+private val TamanhoTextoAssinatura = 16.sp
+private const val EspacamentoLetras = 8f   // espaçamento final entre as letras (em sp)
+private val LarguraLinha = 48.dp           // tamanho de cada linha ao lado do texto
+private const val DuracaoAssinatura = 1100 // ms da animação do texto
+
+
+
 @Composable
- fun LogoPlexusAnimada(modifier: Modifier = Modifier) {
+fun LogoPlexusAnimada(modifier: Modifier = Modifier) {
 
     // 1) Entrada: vai de 0 (invisível e menor) até 1 (normal), uma vez ao abrir a tela
     val entrada = remember { Animatable(0f) }
@@ -95,7 +116,7 @@ private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
         modifier = modifier.drawBehind {
             // Aura roxa atrás da logo: acende junto com a entrada e depois pulsa
             val intensidade = entrada.value * (0.25f + 0.35f * pulso)
-            val raio = size.minDimension * 0.6f
+            val raio = size.maxDimension * 0.6f
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(CorAura.copy(alpha = intensidade), Color.Transparent),
@@ -111,7 +132,7 @@ private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
             contentDescription = "Plexus",
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()   // altura segue a proporção da imagem: sem espaço sobrando
                 .graphicsLayer {
                     val e = entrada.value
                     val respiro = 1f + 0.02f * pulso          // cresce 2% e volta, devagar
@@ -141,6 +162,7 @@ private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
         )
     }
 }
+
 @Composable
 fun TextLightPlexus(
     value: String,
@@ -186,4 +208,56 @@ fun TextLightPlexus(
             unfocusedLabelColor = Lavanda
         )
     )
+}
+
+@Composable
+ fun AssinaturaNoelandia() {
+
+    // Começa quando a logo está quase terminando de entrar
+    val progresso = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay((DuracaoEntrada * 0.6f).toLong())
+        progresso.animateTo(1f, tween(DuracaoAssinatura, easing = FastOutSlowInEasing))
+    }
+    val p = progresso.value
+
+    // Letras "abrem" de 2sp até o espaçamento final
+    val espacamento = (2f + (EspacamentoLetras - 2f) * p).sp
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.graphicsLayer {
+            alpha = p
+            translationY = (1f - p) * 10.dp.toPx()   // sobe 10dp enquanto aparece
+        }
+    ) {
+        // Linha da esquerda: some na ponta de fora, roxa perto do texto
+        Box(
+            Modifier
+                .width(LarguraLinha * p)
+                .height(1.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, CorAura)))
+        )
+
+        Text(
+            text = TextoAssinatura,
+            style = TextStyle(
+                brush = Brush.horizontalGradient(listOf(Color.White, Lavanda)),
+                fontSize = TamanhoTextoAssinatura,
+                fontWeight = FontWeight.Light,
+                letterSpacing = espacamento
+            ),
+            // o espaçamento também entra depois da última letra: compensa para ficar centralizado
+            modifier = Modifier.padding(start = espacamento.value.dp)
+        )
+
+        // Linha da direita: espelho da esquerda
+        Box(
+            Modifier
+                .width(LarguraLinha * p)
+                .height(1.dp)
+                .background(Brush.horizontalGradient(listOf(CorAura, Color.Transparent)))
+        )
+    }
 }
