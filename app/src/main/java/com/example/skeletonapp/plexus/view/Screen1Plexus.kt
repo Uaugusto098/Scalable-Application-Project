@@ -16,14 +16,17 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -42,10 +45,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.Model.UiStateGeral
+import com.example.skeletonapp.plexus.view.Widgets.AssinaturaNoelandia
+import com.example.skeletonapp.plexus.view.Widgets.EspacoLogoTexto
 import com.example.skeletonapp.plexus.view.Widgets.LogoPlexusAnimada
 import com.example.skeletonapp.plexus.view.Widgets.TamanhoLogo
 import com.example.skeletonapp.plexus.view.Widgets.TextLightPlexus
 import com.example.skeletonapp.widgetsgeral.ButtonEdit
+import java.util.Arrays.fill
 
 
 @Composable
@@ -145,18 +151,36 @@ fun Screen1Plexus(
             }
         }
 
-        LogoPlexusAnimada(
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxSize(TamanhoLogo)
-        )
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(vertical = 48.dp)
+        ) {
+
+
+            LogoPlexusAnimada(
+                modifier = Modifier
+                    .fillMaxWidth(TamanhoLogo)
+                    .weight(1f, fill = false)
+            )
+
+            Spacer(Modifier.height(EspacoLogoTexto))
+
+            AssinaturaNoelandia()
+
+
+        }
+
 
 
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.Center)
-                .offset(y = 90.dp),
+                .offset(y = 210.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
