@@ -69,7 +69,7 @@ private const val PausaReflexo = 1800      // ms de pausa entre um reflexo e out
 private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
 
 
-private const val TextoAssinatura = "SUNSET"
+private const val TextoAssinatura = "NOELANDIA"
  val EspacoLogoTexto = 20.dp        // distância entre a logo e o texto
 private val TamanhoTextoAssinatura = 16.sp
 private const val EspacamentoLetras = 8f   // espaçamento final entre as letras (em sp)

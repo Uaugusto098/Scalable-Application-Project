@@ -175,7 +175,6 @@ fun Screen1Plexus(
         }
 
 
-
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
@@ -196,7 +195,6 @@ fun Screen1Plexus(
                 )
             }
         }
-
 
     }
 }
