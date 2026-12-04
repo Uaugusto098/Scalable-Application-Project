@@ -14,9 +14,6 @@ import com.example.skeletonapp.Model.api.BotaoDto
 import com.example.skeletonapp.Model.viewmodel.ViewModelGeral
 import com.example.skeletonapp.plexus.noelandiaplexus.view.CueNoelandia
 import com.example.skeletonapp.plexus.noelandiaplexus.view.Screen1Noelandia
-import com.example.skeletonapp.plexus.view.CuesPlexus
-import com.example.skeletonapp.plexus.view.Screen1Plexus
-
 
 
 @Composable
@@ -48,7 +45,18 @@ fun AppNavigationPlexus() {
                         portChange = viewModel::PortChange,
                         OscClick = viewModel::OscClick,
                         state = state,
+                        onProjetoresTela = {backStack.add(Screen2PlexusKey)}
                     )
+                }
+                entry<Screen2PlexusKey>{
+                    val ViewModel: ViewModelGeral=hiltViewModel()
+                    val state by ViewModel.uiState.collectAsStateWithLifecycle()
+                    ScreenProjetores(
+                        OscClick = ViewModel::OscClick,
+                        state = state,
+                        onVoltar={backStack.removeLastOrNull()}
+                    )
+
                 }
 
             })
