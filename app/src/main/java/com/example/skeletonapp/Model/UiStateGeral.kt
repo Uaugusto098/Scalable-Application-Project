@@ -18,5 +18,4 @@ data class UiStateGeral(
             return if(ip.isNotBlank()) OscDestiny(ip,portaInt) else null
     }
     val connectionVerify: Boolean get()=destino!=null
-
 }
