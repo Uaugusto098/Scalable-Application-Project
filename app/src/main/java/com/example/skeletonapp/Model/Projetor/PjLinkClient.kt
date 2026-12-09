@@ -14,7 +14,7 @@ class PjLinkClient(
     private val porta : Int = 4352
 ) {
 
-    suspend fun Enviar(ip: String, senha: String?, comando: String = ""): String =
+    suspend fun enviar(ip: String, senha: String?, comando: String = ""): String =
         withContext(Dispatchers.IO) {
             Socket().use { socket ->
                 socket.connect(InetSocketAddress(ip, porta), timeoutMs)

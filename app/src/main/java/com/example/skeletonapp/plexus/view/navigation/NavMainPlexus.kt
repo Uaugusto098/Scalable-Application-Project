@@ -1,10 +1,12 @@
 package com.example.skeletonapp.plexus.view.navigation
 
+import ProjetoresViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -49,12 +51,19 @@ fun AppNavigationPlexus() {
                     )
                 }
                 entry<Screen2PlexusKey>{
-                    val ViewModel: ViewModelGeral=hiltViewModel()
+                    val ViewModel: ProjetoresViewModel=hiltViewModel()
                     val state by ViewModel.uiState.collectAsStateWithLifecycle()
                     ScreenProjetores(
-                        OscClick = ViewModel::OscClick,
                         state = state,
-                        onVoltar={backStack.removeLastOrNull()}
+                        onLigar = ViewModel ::ligar,
+                        onDesligar = ViewModel::desligar,
+                        onLigarTodos = ViewModel::ligarTodos,
+                        onVoltar={backStack.removeLastOrNull()
+
+
+
+
+                        }
                     )
 
                 }
