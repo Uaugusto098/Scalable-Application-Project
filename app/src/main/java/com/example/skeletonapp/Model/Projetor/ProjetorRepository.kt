@@ -28,16 +28,16 @@ import javax.inject.Singleton
         private suspend fun <T> comTrava(ip: String, bloco: suspend () -> T): T =
             travas.getOrPut(ip) { Mutex() }.withLock { bloco() }
 
-        suspend fun ligar(p: ProjetoresDTO) = executar(p, "1POWR 1")
-        suspend fun desligar(p: ProjetoresDTO) = executar(p, "1POWR 0")
+        suspend fun ligar(p: ProjetoresDTO) = executar(p, "%1POWR 1")
+        suspend fun desligar(p: ProjetoresDTO) = executar(p, "%1POWR 0")
         suspend fun blackout(p: ProjetoresDTO, ativo: Boolean) =
-            executar(p, if (ativo) "1AVMT 31" else "1AVMT 30")
+            executar(p, if (ativo) "%1AVMT 31" else "%1AVMT 30")
 
 
-        suspend fun entrada(p: ProjetoresDTO, codigo: String) = executar(p, "1INPT $codigo")
+        suspend fun entrada(p: ProjetoresDTO, codigo: String) = executar(p, "%1INPT $codigo")
 
         suspend fun status(p: ProjetoresDTO): StatusProjetor = try {
-            val r = comTrava(p.ip) { pjLink.enviar(p.ip, p.senha, "1POWR ?") }
+            val r = comTrava(p.ip) { pjLink.enviar(p.ip, p.senha, "%1POWR ?") }
 
             when (r.substringAfter("=").trim()) {
 

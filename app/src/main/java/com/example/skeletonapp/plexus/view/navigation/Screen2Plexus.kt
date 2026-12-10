@@ -1,7 +1,5 @@
 package com.example.skeletonapp.plexus.view.navigation
 
-import ProjetorUi
-import ProjetorUiState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -55,7 +53,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,30 +64,38 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.Model.Projetor.StatusProjetor
-import com.example.skeletonapp.Model.api.ProjetoresDTO
 import com.example.skeletonapp.plexus.view.Widgets.TextLightPlexus
+import com.example.skeletonapp.plexus.viewmodel.ProjetorUi
+import com.example.skeletonapp.plexus.viewmodel.ProjetorUiState
 
 
 
-private val Preto = Color(0xFF07060D)
-private val FundoBarra = Color(0xFF120A20)
-private val FundoCard = Color(0xFF16102A)
-private val Roxo = Color(0xFF7C3AED)
+private val FundoTopo = Color(0xFF3A1560)
+private val FundoMeio = Color(0xFF1A1422)
+private val FundoBase = Color(0xFF111014)
+private val Vidro = Color(0xFF2A2731)
+private val BordaVidro = Color(0x2EFFFFFF)
+private val Pilula = Color(0xFF46434E)
+private val BordaPilula = Color(0x52FFFFFF)
+private val Magenta = Color(0xFFC8109E)
+private val Violeta = Color(0xFF8A2BE2)
 private val Lavanda = Color(0xFFC4B5FD)
 private val Branco = Color.White
-private val Verde = Color(0xFF22C55E)
-private val Ambar = Color(0xFFF59E0B)
-private val Vermelho = Color(0xFFEF4444)
-private val Cinza = Color(0xFF6B7280)
+private val TextoSuave = Color(0xFFB8B5C1)
+private val Verde = Color(0xFF34D399)
+private val Amarelo = Color(0xFFFFD43B)
+private val Vermelho = Color(0xFFF87171)
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +113,6 @@ fun ScreenProjetores(
     var abaSelecionada by remember { mutableIntStateOf(0) }
     var inputsMode by remember { mutableStateOf(false) }
 
-    // se a lista diminuir (JSON mudou), não deixa a aba apontar para um projetor que não existe
     val indice = abaSelecionada.coerceIn(0, (state.projetores.size - 1).coerceAtLeast(0))
     val selecionado = state.projetores.getOrNull(indice)
 
@@ -121,49 +125,66 @@ fun ScreenProjetores(
         label = "rotacaoEngrenagem"
     )
 
-    // ---------- Snackbar: sucesso e erro dos comandos ----------
+
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(state.mensagem) {
         val msg = state.mensagem ?: return@LaunchedEffect
         snackbar.showSnackbar(msg.texto, duration = SnackbarDuration.Short)
     }
 
-    Scaffold(
-        containerColor = Preto,
 
-        snackbarHost = {
-            SnackbarHost(snackbar) { dados ->
-                val ehErro = state.mensagem?.ehErro == true
-                val forma = RoundedCornerShape(12.dp)
-                Snackbar(
-                    snackbarData = dados,
-                    containerColor = if (ehErro) Color(0xFF2A0A12) else FundoCard,
-                    contentColor = Branco,
-                    shape = forma,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .border(1.dp, (if (ehErro) Vermelho else Roxo).copy(alpha = 0.6f), forma)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    0f to FundoTopo,
+                    0.4f to FundoMeio,
+                    1f to FundoBase
+                )
+            )
+            .drawBehind {
+                val centro = Offset(size.width / 2f, 0f)
+                val raio = size.width * 0.75f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x4D9D4EDD), Color.Transparent),
+                        center = centro,
+                        radius = raio
+                    ),
+                    radius = raio,
+                    center = centro
                 )
             }
-        },
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
 
-        // ---------- BARRA DE CIMA: voltar + título + ligar todos + IP/senha ----------
-        topBar = {
-            Surface(color = FundoBarra) {
+            snackbarHost = {
+                SnackbarHost(snackbar) { dados ->
+                    val ehErro = state.mensagem?.ehErro == true
+                    val forma = RoundedCornerShape(20.dp)
+                    Snackbar(
+                        snackbarData = dados,
+                        containerColor = Vidro,
+                        contentColor = Branco,
+                        shape = forma,
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .border(1.dp, if (ehErro) Vermelho else Lavanda.copy(alpha = 0.6f), forma)
+                    )
+                }
+            },
+
+
+            topBar = {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
                         .padding(horizontal = 8.dp, vertical = 8.dp)
                 ) {
-                    Text(
-                        "PROJETORES",
-                        color = Branco,
-                        fontWeight = FontWeight.Light,
-                        letterSpacing = 6.sp,
-                        fontSize = 20.sp,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -175,7 +196,6 @@ fun ScreenProjetores(
 
                         Spacer(Modifier.weight(1f))
 
-                        // IP e senha do projetor da aba selecionada
                         AnimatedVisibility(
                             visible = inputsMode && selecionado != null,
                             enter = expandHorizontally(
@@ -222,7 +242,7 @@ fun ScreenProjetores(
                         }
 
                         IconButton(onClick = onLigarTodos) {
-                            Icon(Icons.Rounded.PowerSettingsNew, contentDescription = "Ligar todos", tint = Lavanda)
+                            Icon(Icons.Rounded.PowerSettingsNew, contentDescription = "Ligar todos", tint = Branco)
                         }
 
                         IconButton(onClick = {
@@ -238,69 +258,74 @@ fun ScreenProjetores(
                         }
                     }
                 }
-            }
-        },
+            },
 
-        // ---------- BARRA DE BAIXO: uma aba por projetor ----------
-        bottomBar = {
-            NavigationBar(containerColor = FundoBarra) {
-                state.projetores.forEachIndexed { i, projetor ->
-                    NavigationBarItem(
-                        selected = indice == i,
-                        onClick = {
-                            abaSelecionada = i
-                            focusManager.clearFocus()
-                        },
-                        icon = {
-                            BadgedBox(badge = {
-                                if (projetor.status == StatusProjetor.LIGADO) Badge(containerColor = Verde)
-                            }) {
-                                Icon(Icons.Filled.Videocam, contentDescription = projetor.dto.nome)
-                            }
-                        },
-                        label = { Text(projetor.dto.nome) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Branco,
-                            selectedTextColor = Branco,
-                            indicatorColor = Roxo,
-                            unselectedIconColor = Lavanda.copy(alpha = 0.6f),
-                            unselectedTextColor = Lavanda.copy(alpha = 0.6f)
+
+            bottomBar = {
+                val formaBarra = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                NavigationBar(
+                    containerColor = Vidro.copy(alpha = 0.92f),
+                    modifier = Modifier
+                        .clip(formaBarra)
+                        .border(1.dp, BordaVidro, formaBarra)
+                ) {
+                    state.projetores.forEachIndexed { i, projetor ->
+                        NavigationBarItem(
+                            selected = indice == i,
+                            onClick = {
+                                abaSelecionada = i
+                                focusManager.clearFocus()
+                            },
+                            icon = {
+                                BadgedBox(badge = {
+                                    if (projetor.status == StatusProjetor.LIGADO) Badge(containerColor = Verde)
+                                }) {
+                                    Icon(Icons.Filled.Videocam, contentDescription = projetor.dto.nome)
+                                }
+                            },
+                            label = { Text(projetor.dto.nome) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Branco,
+                                selectedTextColor = Branco,
+                                indicatorColor = Magenta.copy(alpha = 0.55f),
+                                unselectedIconColor = TextoSuave,
+                                unselectedTextColor = TextoSuave
+                            )
                         )
-                    )
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
+        ) { innerPadding ->
 
-        if (state.projetores.isEmpty()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Nenhum projetor configurado", color = Lavanda)
-            }
-        } else {
-            // ---------- CONTEÚDO: botão de power do projetor da aba ----------
-            Crossfade(
-                targetState = indice,
-                animationSpec = tween(250),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                label = "trocaAba"
-            ) { i ->
-                val projetor = state.projetores.getOrNull(i)
-                if (projetor != null) {
-                    BotaoPower(
-                        projetor = projetor,
-                        onToggle = {
-                            focusManager.clearFocus()
-                            if (projetor.ligado) onDesligar(projetor.dto.nome)
-                            else onLigar(projetor.dto.nome)
-                        }
-                    )
+            if (state.projetores.isEmpty()) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Nenhum projetor configurado", color = TextoSuave)
+                }
+            } else {
+                Crossfade(
+                    targetState = indice,
+                    animationSpec = tween(250),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    label = "trocaAba"
+                ) { i ->
+                    val projetor = state.projetores.getOrNull(i)
+                    if (projetor != null) {
+                        BotaoPower(
+                            projetor = projetor,
+                            onToggle = {
+                                focusManager.clearFocus()
+                                if (projetor.ligado) onDesligar(projetor.dto.nome)
+                                else onLigar(projetor.dto.nome)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -313,7 +338,7 @@ private fun BotaoPower(
     projetor: ProjetorUi,
     onToggle: () -> Unit,
 ) {
-    val ligado = projetor.status
+    val ligado = projetor.ligado
     val emTransicao = projetor.ocupado ||
             projetor.status == StatusProjetor.AQUECENDO ||
             projetor.status == StatusProjetor.RESFRIANDO
@@ -328,11 +353,11 @@ private fun BotaoPower(
         ),
         label = "escala"
     )
+
     val brilho by animateFloatAsState(if (ligado) 1f else 0f, tween(400), label = "brilho")
-    val corFundo by animateColorAsState(if (ligado) Roxo else FundoCard, tween(300), label = "corFundo")
-    val corIcone by animateColorAsState(if (ligado) Branco else Cinza, tween(300), label = "corIcone")
+    val corIcone by animateColorAsState(if (ligado) Branco else TextoSuave, tween(300), label = "corIcone")
     val corBorda by animateColorAsState(
-        if (ligado) Lavanda else Cinza.copy(alpha = 0.4f), tween(300), label = "corBorda"
+        if (ligado) Color(0x80FFFFFF) else BordaPilula, tween(300), label = "corBorda"
     )
     val corStatus by animateColorAsState(corDoStatus(projetor), tween(300), label = "corStatus")
 
@@ -342,36 +367,35 @@ private fun BotaoPower(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            projetor.dto.nome.uppercase(),
-            color = Lavanda,
-            fontWeight = FontWeight.Light,
-            letterSpacing = 4.sp,
-            fontSize = 16.sp
+            projetor.dto.nome,
+            color = Branco,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp
         )
         if (projetor.dto.local.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
-            Text(projetor.dto.local, color = Lavanda.copy(alpha = 0.6f), fontSize = 13.sp)
+            Text(projetor.dto.local, color = TextoSuave, fontSize = 15.sp)
         }
 
         Spacer(Modifier.height(28.dp))
 
         Box(contentAlignment = Alignment.Center) {
-            // halo roxo quando ligado
+
             Box(
                 Modifier
-                    .size(270.dp)
+                    .size(280.dp)
                     .graphicsLayer {
                         alpha = brilho
                         scaleX = escala
                         scaleY = escala
                     }
                     .background(
-                        brush = Brush.radialGradient(listOf(Roxo.copy(alpha = 0.45f), Color.Transparent)),
+                        brush = Brush.radialGradient(listOf(Magenta.copy(alpha = 0.40f), Color.Transparent)),
                         shape = CircleShape
                     )
             )
 
-            // anel girando enquanto envia, aquece ou resfria
+
             if (emTransicao) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(224.dp),
@@ -380,6 +404,7 @@ private fun BotaoPower(
                 )
             }
 
+
             Box(
                 modifier = Modifier
                     .size(200.dp)
@@ -387,9 +412,10 @@ private fun BotaoPower(
                         scaleX = escala
                         scaleY = escala
                     }
+                    .shadow((24 * brilho).dp, CircleShape, ambientColor = Magenta, spotColor = Magenta)
                     .clip(CircleShape)
-                    .background(corFundo)
-                    .border(3.dp, corBorda, CircleShape)
+                    .background(Brush.linearGradient(listOf(Pilula, Vidro)))
+                    .border(1.5.dp, corBorda, CircleShape)
                     .clickable(
                         enabled = !projetor.ocupado,
                         interactionSource = interacao,
@@ -398,6 +424,12 @@ private fun BotaoPower(
                     ),
                 contentAlignment = Alignment.Center
             ) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = brilho }
+                        .background(Brush.linearGradient(listOf(Magenta, Violeta)))
+                )
                 Icon(
                     imageVector = Icons.Rounded.PowerSettingsNew,
                     contentDescription = if (ligado) "Desligar ${projetor.dto.nome}" else "Ligar ${projetor.dto.nome}",
@@ -434,30 +466,12 @@ private fun textoDoStatus(p: ProjetorUi): String = when {
 }
 
 private fun corDoStatus(p: ProjetorUi): Color = when {
-    !p.temIp -> Ambar
+    !p.temIp -> Amarelo
     p.ocupado -> Lavanda
     else -> when (p.status) {
         StatusProjetor.LIGADO -> Verde
-        StatusProjetor.AQUECENDO, StatusProjetor.RESFRIANDO -> Ambar
+        StatusProjetor.AQUECENDO, StatusProjetor.RESFRIANDO -> Amarelo
         StatusProjetor.OFFLINE -> Vermelho
-        else -> Cinza
+        else -> TextoSuave
     }
-}
-
-
-// Preview com dados de exemplo
-@Preview(widthDp = 1280, heightDp = 800)
-@Composable
-private fun PreviewScreenProjetores() {
-    ScreenProjetores(
-        state = ProjetorUiState(
-            projetores = listOf(
-                ProjetorUi(ProjetoresDTO("Projetor Esquerda", "192.168.50.31", "Fachada"), StatusProjetor.LIGADO),
-                ProjetorUi(ProjetoresDTO("Projetor Central", "192.168.50.32"), StatusProjetor.AQUECENDO),
-                ProjetorUi(ProjetoresDTO("Projetor Direita", ""), StatusProjetor.DESCONHECIDO),
-            )
-        ),
-        onVoltar = {}, onLigar = {}, onDesligar = {}, onLigarTodos = {},
-        onIpChange = { _, _ -> }, onSenhaChange = { _, _ -> }
-    )
 }

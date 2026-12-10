@@ -145,7 +145,7 @@ fun Screen1Plexus(
                 ) {
                     TextLightPlexus(
                         value = state.ip.trim(),
-                        onValueChange = portChange,
+                        onValueChange = ipChange,
                         placeholder = "Digite o ip aqui",
                         label = "IP",
                     )

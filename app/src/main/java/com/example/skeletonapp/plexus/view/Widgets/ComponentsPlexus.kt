@@ -203,7 +203,7 @@ fun TextLightPlexus(
             focusedPlaceholderColor   = Branco.copy(alpha = 0.45f),
             unfocusedPlaceholderColor = Branco.copy(alpha = 0.65f),
 
-            // label (se usar label = { ... })
+
             focusedLabelColor   = RoxoClaro,
             unfocusedLabelColor = Lavanda
         )
