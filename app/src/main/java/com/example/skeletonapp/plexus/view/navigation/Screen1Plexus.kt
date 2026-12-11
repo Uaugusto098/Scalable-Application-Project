@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PresentToAll
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,9 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.Model.UiStateGeral
+import com.example.skeletonapp.R
 import com.example.skeletonapp.plexus.view.Widgets.Assinatura
 import com.example.skeletonapp.plexus.view.Widgets.EspacoLogoTexto
 import com.example.skeletonapp.plexus.view.Widgets.LogoPlexusAnimada
@@ -177,6 +180,8 @@ fun Screen1Plexus(
                         modifier = Modifier.graphicsLayer { rotationZ = rotacaoEngrenagem }
                     )
                 }
+
+
             }
 
             Column(
@@ -187,7 +192,13 @@ fun Screen1Plexus(
                     .systemBarsPadding()
                     .padding(vertical = 48.dp)
             ) {
-
+                IconButton(onClick = {onProjetoresTela()}) {
+                Icon(
+                    painter = painterResource(id = R.drawable.projetorico),
+                    modifier= Modifier.width(35.dp).height(35.dp).offset(x=-600.dp),
+                    contentDescription = "Projetor",
+                    tint=Color.White,
+                )}
 
                 LogoPlexusAnimada(
                     modifier = Modifier
@@ -224,17 +235,7 @@ fun Screen1Plexus(
                     )
                 }
 
-                ButtonEdit(
-                    onClick = { onProjetoresTela() },
-                    text = "PROJETORESON",
-                    enabled = state.connectionVerify,
-                    modifier = Modifier
-                        .height(70.dp)
-                        .width(220.dp),
-                    fontSize = 18.sp
 
-
-                )
             }
 
         }

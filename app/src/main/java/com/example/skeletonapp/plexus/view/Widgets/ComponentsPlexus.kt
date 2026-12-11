@@ -1,27 +1,42 @@
 package com.example.skeletonapp.plexus.view.Widgets
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -32,8 +47,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -47,34 +64,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.skeletonapp.Model.Projetor.StatusProjetor
 import com.example.skeletonapp.R
+
+
+
+import com.example.skeletonapp.plexus.viewmodel.ProjetorUi
 import kotlinx.coroutines.delay
 
-
-//PALETAS DO OUTLINEDTEXT
-private val Preto       = Color(0xFF07060D)  // preto quase puro, com leve fundo violeta
-private val Roxo        = Color(0xFF4C1D95)  // roxo principal, escuro (borda em foco)
-private val RoxoClaro   = Color(0xFF7C3AED)  // destaques: cursor, ícone ativo
-private val Lavanda     = Color(0xFF8B5CF6)  // detalhes suaves: ícone parado, label
-private val Branco      = Color(0xFFFFFFFF)  // texto
-
-
-
-//CONFIGURAÇÕES DO LOGO PLEXUS
- const val TamanhoLogo = 0.55f      // logo ocupa 55% da tela (em pé ou deitado)
-private const val DuracaoEntrada = 1400    // ms da animação de entrada
-private const val DuracaoPulso = 2800      // ms para a aura acender (e o mesmo para apagar)
-private const val DuracaoReflexo = 3200    // ms para a faixa de luz atravessar a logo
-private const val PausaReflexo = 1800      // ms de pausa entre um reflexo e outro
-private val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
-
-
-private const val TextoAssinatura = "SUNSET"
- val EspacoLogoTexto = 20.dp        // distância entre a logo e o texto
-private val TamanhoTextoAssinatura = 16.sp
-private const val EspacamentoLetras = 8f   // espaçamento final entre as letras (em sp)
-private val LarguraLinha = 48.dp           // tamanho de cada linha ao lado do texto
-private const val DuracaoAssinatura = 1100 // ms da animação do texto
 
 
 
@@ -210,6 +207,147 @@ fun TextLightPlexus(
     )
 }
 
+ fun textoDoStatus(p: ProjetorUi): String = when {
+    !p.temIp -> "CONFIGURE O IP"
+    p.ocupado -> "ENVIANDO..."
+    else -> p.status.texto.uppercase()
+}
+ fun corDoStatus(p: ProjetorUi): Color = when {
+    !p.temIp -> Amarelo
+    p.ocupado -> Lavanda
+    else -> when (p.status) {
+        StatusProjetor.LIGADO -> Verde
+        StatusProjetor.AQUECENDO, StatusProjetor.RESFRIANDO -> Amarelo
+        StatusProjetor.OFFLINE -> Vermelho
+        else -> TextoSuave
+    }
+}
+
+@Composable
+ fun BotaoPower(
+    projetor: ProjetorUi,
+    onToggle: () -> Unit,
+) {
+    val ligado = projetor.ligado
+    val emTransicao = projetor.ocupado ||
+            projetor.status == StatusProjetor.AQUECENDO ||
+            projetor.status == StatusProjetor.RESFRIANDO
+
+    val interacao = remember { MutableInteractionSource() }
+    val pressionado by interacao.collectIsPressedAsState()
+    val escala by animateFloatAsState(
+        targetValue = if (pressionado) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "escala"
+    )
+
+    val brilho by animateFloatAsState(if (ligado) 1f else 0f, tween(400), label = "brilho")
+    val corIcone by animateColorAsState(if (ligado) Branco else TextoSuave, tween(300), label = "corIcone")
+    val corBorda by animateColorAsState(
+        if (ligado) Color(0x80FFFFFF) else BordaPilula, tween(300), label = "corBorda"
+    )
+    val corStatus by animateColorAsState(corDoStatus(projetor), tween(300), label = "corStatus")
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            projetor.dto.nome,
+            color = Branco,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp
+        )
+        if (projetor.dto.local.isNotBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Text(projetor.dto.local, color = TextoSuave, fontSize = 15.sp)
+        }
+
+        Spacer(Modifier.height(28.dp))
+
+        Box(contentAlignment = Alignment.Center) {
+
+            Box(
+                Modifier
+                    .size(280.dp)
+                    .graphicsLayer {
+                        alpha = brilho
+                        scaleX = escala
+                        scaleY = escala
+                    }
+                    .background(
+                        brush = Brush.radialGradient(listOf(Magenta.copy(alpha = 0.40f), Color.Transparent)),
+                        shape = CircleShape
+                    )
+            )
+
+
+            if (emTransicao) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(224.dp),
+                    color = Lavanda,
+                    strokeWidth = 3.dp
+                )
+            }
+
+
+            Box(
+                modifier = Modifier
+                    .size(200.dp)
+                    .graphicsLayer {
+                        scaleX = escala
+                        scaleY = escala
+                    }
+                    .shadow((24 * brilho).dp, CircleShape, ambientColor = Magenta, spotColor = Magenta)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(Pilula, Vidro)))
+                    .border(1.5.dp, corBorda, CircleShape)
+                    .clickable(
+                        enabled = !projetor.ocupado,
+                        interactionSource = interacao,
+                        indication = LocalIndication.current,
+                        onClick = onToggle
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = brilho }
+                        .background(Brush.linearGradient(listOf(Magenta, Violeta)))
+                )
+                Icon(
+                    imageVector = Icons.Rounded.PowerSettingsNew,
+                    contentDescription = if (ligado) "Desligar ${projetor.dto.nome}" else "Ligar ${projetor.dto.nome}",
+                    tint = corIcone,
+                    modifier = Modifier.size(110.dp)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(28.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(10.dp)
+                    .background(corStatus, CircleShape)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = textoDoStatus(projetor),
+                color = corStatus,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 6.sp
+            )
+        }
+    }
+}
 @Composable
  fun Assinatura() {
 
