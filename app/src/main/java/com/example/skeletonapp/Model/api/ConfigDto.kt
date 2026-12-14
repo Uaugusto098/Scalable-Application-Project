@@ -30,6 +30,7 @@ data class BotaoDto(
     val endereco: String,
     val larguraDp: Int = 200,
     val alturaDp: Int = 70,
+    val tela: String? = null
 )
 
 @Serializable

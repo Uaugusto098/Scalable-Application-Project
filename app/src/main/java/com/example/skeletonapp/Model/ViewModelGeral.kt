@@ -57,7 +57,7 @@ abstract class ViewModelBase(
             }
             while (true) {
                 atualizarConfig()
-                delay(60_000)
+                delay(10_000)
             }
         }
     }

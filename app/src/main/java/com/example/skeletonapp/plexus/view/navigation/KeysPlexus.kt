@@ -9,9 +9,12 @@ data object Screen1PlexusKey: NavKey
 
 @Serializable
 data object Screen2PlexusKey: NavKey
+@Serializable
+data object AbstratosKey: NavKey
 
 
-
+@Serializable
+data object NaturezaKey: NavKey
 
 //APP NOELANDIA
 @Serializable
