@@ -61,6 +61,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -180,7 +184,7 @@ fun Screen1Plexus(
                 }
             }
 
-            Row(
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()
@@ -200,7 +204,14 @@ fun Screen1Plexus(
                     )
                 }
 
-
+                // Painel de controle (projetores), logo abaixo da engrenagem
+                IconButton(onClick = onProjetoresTela) {
+                    Icon(
+                        imageVector = IconeProjetor,
+                        contentDescription = "Painel de controle",
+                        tint = Color.White
+                    )
+                }
             }
 
             Column(
@@ -211,9 +222,6 @@ fun Screen1Plexus(
                     .systemBarsPadding()
                     .padding(vertical = 48.dp)
             ) {
-                ButtonEdit(onClick={onProjetoresTela()},
-                    text="Painel de controle")
-
                 LogoPlexusAnimada(
                     modifier = Modifier
                         .fillMaxWidth(TamanhoLogo)
@@ -295,8 +303,10 @@ fun ScreenAbstratos(
     oscClick: (String) -> Unit
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
+    LaunchedEffect(state.error) {
+        state.error?.let { snackbar.showSnackbar(it) }
+    }
 
     Scaffold(
         containerColor = Color.Black,
@@ -317,45 +327,94 @@ fun ScreenAbstratos(
                 .fillMaxSize()
                 .background(Color.Black)
                 .padding(innerPadding)
-                .padding(12.dp)
         ) {
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onVoltar) {
+            // título centralizado de verdade, com o Voltar à esquerda
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp)
+            ) {
+                TextButton(
+                    onClick = onVoltar,
+                    modifier = Modifier.align(Alignment.CenterStart)
+                ) {
                     Text("Voltar", color = Color.White)
                 }
-                Spacer(Modifier.weight(1f))
-                Text("ABSTRATOS", color = Color.White, fontSize = 22.sp)
-                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "ABSTRATOS",
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 2.sp,
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
 
-            Spacer(Modifier.height(12.dp))
-            val botoesprincipais = state.botoes.filter { it.tela != null }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(botoesprincipais) { botao ->
-                    ButtonEdit(
-                        onClick = { oscClick(botao.endereco) },
-                        text = botao.nome,
-                        enabled = state.connectionVerify,
+            val botoesAbstratos = state.botoes.filter { it.tela == "abstratos" }
+
+            if (botoesAbstratos.isEmpty()) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Nenhum botão configurado", color = Color.White.copy(alpha = 0.6f))
+                }
+            } else {
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    val alturaDisponivel = maxHeight
+                    val colunas = 3                 // linhas de 3; a última (com 1 ou 2) fica centralizada
+                    val espacoH = 32.dp             // distância horizontal entre botões
+                    val espacoV = 28.dp             // distância vertical entre botões
+                    val margemH = 48.dp             // folga nas laterais
+                    val margemV = 24.dp             // folga em cima e embaixo
+                    val larguraMaxima = 260.dp      // botão nunca passa disso
+
+                    val linhas = ((botoesAbstratos.size + colunas - 1) / colunas).coerceAtLeast(1)
+
+                    // largura: divide a tela em 3 colunas
+                    val larguraDisponivel = maxWidth - margemH * 2 - espacoH * (colunas - 1)
+                    val larguraBotao = (larguraDisponivel / colunas).coerceAtMost(larguraMaxima)
+
+                    // altura: divide a altura da tela pelas linhas (entre 56dp e 96dp)
+                    val alturaBotao = ((alturaDisponivel - margemV * 2 - espacoV * (linhas - 1)) / linhas)
+                        .coerceIn(56.dp, 96.dp)
+
+                    Column(
                         modifier = Modifier
-                            .width(200.dp)
-                            .height(70.dp),
-                        fontSize = 18.sp
-                    )
-
-
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = alturaDisponivel)   // centraliza na vertical quando sobra espaço
+                            .padding(horizontal = margemH, vertical = margemV),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(espacoV, Alignment.CenterVertically)
+                    ) {
+                        botoesAbstratos.chunked(colunas).forEach { linha ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(espacoH)) {
+                                linha.forEach { botao ->
+                                    ButtonEdit(
+                                        onClick = { oscClick(botao.endereco) },
+                                        text = botao.nome,
+                                        enabled = state.connectionVerify && botao.endereco.isNotBlank(),
+                                        modifier = Modifier
+                                            .width(larguraBotao)
+                                            .height(alturaBotao),
+                                        fontSize = 20.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-
 }
-
 
 
 @Composable
@@ -390,7 +449,6 @@ fun ScreenNatureza(
                 .background(Color.Black)
                 .padding(innerPadding)
         ) {
-            // título centralizado de verdade, com o Voltar à esquerda
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -430,32 +488,32 @@ fun ScreenNatureza(
                         .fillMaxWidth()
                 ) {
                     val alturaDisponivel = maxHeight
-                    val espaco = 20.dp          // distância entre botões
-                    val margem = 32.dp          // folga nas laterais
-                    val larguraMaxima = 190.dp  // botão nunca passa disso
+                    val colunas = 3
+                    val espacoH = 32.dp
+                    val espacoV = 28.dp
+                    val margemH = 48.dp
+                    val margemV = 24.dp
+                    val larguraMaxima = 260.dp
 
-                    // quantas colunas cabem (cada botão com pelo menos 150dp)
-                    val maxColunas = ((maxWidth - margem * 2 + espaco) / (150.dp + espaco))
-                        .toInt().coerceIn(2, 6)
+                    val linhas = ((botoesNatureza.size + colunas - 1) / colunas).coerceAtLeast(1)
 
-                    // distribui de forma equilibrada: 6 botões viram 3+3, 7 viram 4+3
-                    val linhas = ((botoesNatureza.size + maxColunas - 1) / maxColunas).coerceAtLeast(1)
-                    val colunas = ((botoesNatureza.size + linhas - 1) / linhas).coerceAtLeast(1)
-
-                    val larguraDisponivel = maxWidth - margem * 2 - espaco * (colunas - 1)
+                    val larguraDisponivel = maxWidth - margemH * 2 - espacoH * (colunas - 1)
                     val larguraBotao = (larguraDisponivel / colunas).coerceAtMost(larguraMaxima)
+
+                    val alturaBotao = ((alturaDisponivel - margemV * 2 - espacoV * (linhas - 1)) / linhas)
+                        .coerceIn(56.dp, 96.dp)
 
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
                             .heightIn(min = alturaDisponivel)   // centraliza na vertical quando sobra espaço
-                            .padding(horizontal = margem, vertical = 16.dp),
+                            .padding(horizontal = margemH, vertical = margemV),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(espaco, Alignment.CenterVertically)
+                        verticalArrangement = Arrangement.spacedBy(espacoV, Alignment.CenterVertically)
                     ) {
                         botoesNatureza.chunked(colunas).forEach { linha ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(espaco)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(espacoH)) {
                                 linha.forEach { botao ->
                                     ButtonEdit(
                                         onClick = { oscClick(botao.endereco) },
@@ -463,8 +521,8 @@ fun ScreenNatureza(
                                         enabled = state.connectionVerify && botao.endereco.isNotBlank(),
                                         modifier = Modifier
                                             .width(larguraBotao)
-                                            .height(botao.alturaDp.dp),
-                                        fontSize = if (colunas >= 5) 15.sp else 18.sp
+                                            .height(alturaBotao),
+                                        fontSize = 20.sp
                                     )
                                 }
                             }
@@ -474,4 +532,25 @@ fun ScreenNatureza(
             }
         }
     }
+}
+
+
+/** Ícone de projetor desenhado à mão (o pacote de ícones do Material não traz um). */
+private val IconeProjetor: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "Projetor",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(
+            "M4 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2H4a2 2 0 0 1 -2 -2V9a2 2 0 0 1 2 -2z " +
+                "M15.5 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6z " +
+                "M5 10h5v1.5H5z M5 12.5h5V14H5z " +
+                "M5 17v2h2v-2z M17 17v2h2v-2z"
+        ).toNodes(),
+        pathFillType = PathFillType.EvenOdd,
+        fill = SolidColor(Color.Black)
+    ).build()
 }

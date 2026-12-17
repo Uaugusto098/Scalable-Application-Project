@@ -41,7 +41,7 @@ const val DuracaoEntrada = 1400    // ms da animação de entrada
 const val DuracaoPulso = 2800      // ms para a aura acender (e o mesmo para apagar)
 const val DuracaoReflexo = 3200    // ms para a faixa de luz atravessar a logo
 const val PausaReflexo = 1800      // ms de pausa entre um reflexo e outro
-val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo
+val CorAura = Color(0xFF7C3AED)    // roxo do brilho atrás da logo 
 
 
 

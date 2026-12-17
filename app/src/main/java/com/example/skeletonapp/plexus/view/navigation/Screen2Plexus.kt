@@ -323,6 +323,7 @@ fun ScreenProjetores(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
+
                     label = "trocaAba"
                 ) { i ->
                     val projetor = state.projetores.getOrNull(i)

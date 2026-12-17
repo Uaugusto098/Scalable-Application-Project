@@ -36,6 +36,7 @@ abstract class ViewModelBase(
     val uiState: StateFlow<UiStateGeral> = _uiState.asStateFlow()
 
     private var ultimoOscRemoto: OscDto? = null
+    private var tinhaDestinoSalvo = false
     private var botoesVieramDoJson = false
 
     init {
@@ -55,6 +56,8 @@ abstract class ViewModelBase(
             settingRepository.destino.first()?.let { salvo ->
                 _uiState.update { it.copy(ip = salvo.ipSave, port = salvo.portSave.toString()) }
             }
+            tinhaDestinoSalvo = settingRepository.destino.first() != null
+            ultimoOscRemoto = settingRepository.oscRemoto.first()
             while (true) {
                 atualizarConfig()
                 delay(10_000)
@@ -73,9 +76,19 @@ abstract class ViewModelBase(
 
     private suspend fun atualizarConfig() {
         val osc = configRepository.atualizar(BuildConfig.CONFIG_ARQUIVO)?.osc ?: return
-        if (osc == ultimoOscRemoto) return
         if (osc.ip.isBlank() || osc.porta !in 1..65535) return
+
+        // O JSON só vale quando ele MUDA. Se for o mesmo de antes, o que está no tablet
+        // (inclusive o IP digitado à mão) continua valendo.
+        if (osc == ultimoOscRemoto) return
+
+        val primeiraLeitura = ultimoOscRemoto == null
         ultimoOscRemoto = osc
+        settingRepository.saveOscRemoto(osc)   // lembra do JSON visto, mesmo depois de fechar o app
+
+        // Já havia um IP salvo no tablet e esta é a primeira leitura do JSON: não sobrescreve.
+        if (primeiraLeitura && tinhaDestinoSalvo) return
+
         _uiState.update { it.copy(ip = osc.ip.trim(), port = osc.porta.toString()) }
         DestinySave()
     }
