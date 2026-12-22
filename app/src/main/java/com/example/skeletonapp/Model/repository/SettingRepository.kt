@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.skeletonapp.Model.api.OscDto
 import com.example.skeletonapp.Model.osc.OscDestiny
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,8 @@ class SettingRepository @Inject constructor(@ApplicationContext private val cont
         val IP=stringPreferencesKey("osc_ip")
         val PORT=intPreferencesKey("osc_port")
         val CONFIG_JSON=stringPreferencesKey("config_json")
+        val OSC_REMOTO_IP=stringPreferencesKey("osc_remoto_ip")
+        val OSC_REMOTO_PORT=intPreferencesKey("osc_remoto_port")
     }
 
     val destino:Flow<OscDestiny?> = context.dataStore.data.map { prefs->
@@ -31,12 +34,26 @@ class SettingRepository @Inject constructor(@ApplicationContext private val cont
         if(ipSave!=null && portSave!=null) OscDestiny(ipSave=ipSave,portSave=portSave) else null
     }
 
+    /** Último osc (ip/porta) que veio do JSON e já foi tratado. Serve para só aplicar o JSON quando ele MUDAR. */
+    val oscRemoto: Flow<OscDto?> = context.dataStore.data.map { prefs ->
+        val ip = prefs[Chaves.OSC_REMOTO_IP]
+        val porta = prefs[Chaves.OSC_REMOTO_PORT]
+        if (ip != null && porta != null) OscDto(ip = ip, porta = porta) else null
+    }
+
     val configJson: Flow<String?> = context.dataStore.data.map { it[Chaves.CONFIG_JSON] }
 
     suspend fun savePrefsDestiny(destino: OscDestiny){
         context.dataStore.edit{prefs->
             prefs[Chaves.IP]=destino.ipSave
             prefs[Chaves.PORT]=destino.portSave
+        }
+    }
+
+    suspend fun saveOscRemoto(osc: OscDto){
+        context.dataStore.edit { prefs->
+            prefs[Chaves.OSC_REMOTO_IP]=osc.ip
+            prefs[Chaves.OSC_REMOTO_PORT]=osc.porta
         }
     }
 

@@ -6,8 +6,20 @@ import kotlinx.serialization.Serializable
 data class ConfigDto(
     val osc: OscDto? = null,
     val botoes: List<BotaoDto> = emptyList(),
-    val cores: CoresDto = CoresDto()
+    val cores: CoresDto = CoresDto(),
+    val projetores:List<ProjetoresDTO> = emptyList()
 )
+
+
+@Serializable
+data class ProjetoresDTO(
+    val ip: String,
+    val nome:String,
+    val senha: String? = null,
+    val local: String
+
+)
+
 
 @Serializable
 data class OscDto(val ip: String, val porta: Int)
@@ -18,6 +30,7 @@ data class BotaoDto(
     val endereco: String,
     val larguraDp: Int = 200,
     val alturaDp: Int = 70,
+    val tela: String? = null
 )
 
 @Serializable

@@ -31,8 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,19 +40,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.skeletonapp.Model.UiStateGeral
-import com.example.skeletonapp.plexus.view.Widgets.AssinaturaNoelandia
+import com.example.skeletonapp.plexus.view.Widgets.Assinatura
 import com.example.skeletonapp.plexus.view.Widgets.EspacoLogoTexto
-
 import com.example.skeletonapp.plexus.view.Widgets.LogoPlexusAnimada
 import com.example.skeletonapp.plexus.view.Widgets.TamanhoLogo
 import com.example.skeletonapp.plexus.view.Widgets.TextLightPlexus
 import com.example.skeletonapp.widgetsgeral.ButtonEdit
-import com.example.skeletonapp.widgetsgeral.TextLight
 
 
 @Composable
@@ -169,7 +164,7 @@ fun Screen1Noelandia(
 
             Spacer(Modifier.height(EspacoLogoTexto))
 
-            AssinaturaNoelandia()
+            Assinatura()
 
 
         }

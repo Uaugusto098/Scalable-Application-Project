@@ -1,4 +1,4 @@
-package com.example.skeletonapp.plexus.view
+package com.example.skeletonapp.plexus.view.navigation
 
 data class CuesPlexus(
     val name: String="",

@@ -17,7 +17,11 @@ class ConfigRepository @Inject constructor(
 ) {
     /** Última config salva no tablet (funciona sem rede). */
     val config: Flow<ConfigDto?> = settings.configJson.map { texto ->
-        texto?.let { runCatching { json.decodeFromString<ConfigDto>(it) }.getOrNull() }
+        texto?.let {
+            runCatching { json.decodeFromString<ConfigDto>(it) }
+                .onFailure { e -> android.util.Log.e("CONFIG", "Config salva inválida: ${e.message}") }
+                .getOrNull()
+        }
     }
 
     /** Busca no servidor e salva. Se a rede falhar, devolve null e o app segue com a config salva. */
@@ -25,10 +29,12 @@ class ConfigRepository @Inject constructor(
         try {
             val novo = api.buscarConfig(arquivo)
             settings.saveConfigJson(json.encodeToString(novo))
+            android.util.Log.d("CONFIG", "OK $arquivo: ${novo.botoes.size} botões, osc=${novo.osc}, cores=${novo.cores}")
             novo
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            android.util.Log.e("CONFIG", "Falha ao baixar $arquivo: ${e.javaClass.simpleName}: ${e.message}")
             null
         }
 }
